@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
-import { Search, Bell, Settings, X, ChevronDown, Check } from 'lucide-react';
+import { Search, Bell, Settings, X, ChevronDown } from 'lucide-react';
 
 export default function Navbar({
   activeTab,
@@ -16,34 +17,29 @@ export default function Navbar({
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 20);
     };
+
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const navItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'originals', label: 'Netflix Originals' },
-    { id: 'tv', label: 'TV Shows' },
-    { id: 'movies', label: 'Movies' },
-    { id: 'jellyfin', label: 'Personal Library' },
-    { id: 'my-list', label: `My List ${myListCount > 0 ? `(${myListCount})` : ''}` }
+    { id: 'home', label: 'หน้าแรก' },
+    { id: 'originals', label: 'หนังแนะนำ' },
+    { id: 'tv', label: 'ซีรีส์' },
+    { id: 'movies', label: 'ภาพยนตร์' },
+    { id: 'jellyfin', label: 'คลังหนังส่วนตัว' },
+    { id: 'my-list', label: `รายการของฉัน ${myListCount > 0 ? `(${myListCount})` : ''}` }
   ];
 
   return (
     <nav className={`navbar ${isScrolled ? 'navbar-scrolled' : ''}`}>
       <div className="navbar-left">
-        {/* Netflix Iconic Logo */}
         <div className="netflix-logo" onClick={() => onSelectTab('home')}>
-          NETFLIX
+          AOFZA 4K
         </div>
 
-        {/* Navigation links */}
         <ul className="nav-links">
           {navItems.map((item) => (
             <li
@@ -58,20 +54,21 @@ export default function Navbar({
       </div>
 
       <div className="navbar-right">
-        {/* Search input with expand animation */}
         <div className={`search-container ${showSearch || searchQuery ? 'open' : ''}`}>
           <Search
             className="nav-icon search-trigger"
             size={20}
             onClick={() => setShowSearch(!showSearch)}
           />
+
           <input
             type="text"
-            placeholder="Titles, people, genres..."
+            placeholder="ค้นหาชื่อหนัง นักแสดง หรือหมวดหมู่..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             className="search-input"
           />
+
           {searchQuery && (
             <X
               className="search-clear-icon"
@@ -81,12 +78,11 @@ export default function Navbar({
           )}
         </div>
 
-        {/* Notifications Icon & Dropdown */}
         <div className="relative">
           <button
             className="icon-button"
             onClick={() => setShowNotifications(!showNotifications)}
-            title="Notifications"
+            title="การแจ้งเตือน"
           >
             <Bell size={20} className="nav-icon" />
             <span className="notification-badge">3</span>
@@ -94,33 +90,35 @@ export default function Navbar({
 
           {showNotifications && (
             <div className="dropdown-menu notifications-menu">
-              <div className="dropdown-header">Recent Releases</div>
+              <div className="dropdown-header">ข่าวสารและหนังใหม่</div>
+
               <div className="notification-item">
                 <span className="dot"></span>
                 <div>
-                  <p className="notif-title">New Arrival: Neon Odyssey 2099</p>
-                  <p className="notif-time">2 hours ago</p>
+                  <p className="notif-title">หนังใหม่เข้าชม: Neon Odyssey 2099</p>
+                  <p className="notif-time">2 ชั่วโมงที่แล้ว</p>
                 </div>
               </div>
+
               <div className="notification-item">
                 <span className="dot"></span>
                 <div>
-                  <p className="notif-title">Stranger Realms: Season 4 is now streaming</p>
-                  <p className="notif-time">Yesterday</p>
+                  <p className="notif-title">Stranger Realms ซีซัน 4 พร้อมรับชมแล้ว</p>
+                  <p className="notif-time">เมื่อวานนี้</p>
                 </div>
               </div>
+
               <div className="notification-item">
                 <span className="dot"></span>
                 <div>
-                  <p className="notif-title">Top 10 update for your region</p>
-                  <p className="notif-time">3 days ago</p>
+                  <p className="notif-title">อัปเดตหนังยอดนิยม 10 อันดับ</p>
+                  <p className="notif-time">3 วันที่แล้ว</p>
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* Profile Avatar & Menu */}
         <div className="relative">
           <div
             className="profile-container"
@@ -128,10 +126,14 @@ export default function Navbar({
           >
             <img
               src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png"
-              alt="Profile"
+              alt="โปรไฟล์"
               className="profile-avatar"
             />
-            <ChevronDown size={14} className={`profile-chevron ${showProfileMenu ? 'rotated' : ''}`} />
+
+            <ChevronDown
+              size={14}
+              className={`profile-chevron ${showProfileMenu ? 'rotated' : ''}`}
+            />
           </div>
 
           {showProfileMenu && (
@@ -139,12 +141,15 @@ export default function Navbar({
               <div className="profile-header">
                 <img
                   src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png"
-                  alt="Profile"
+                  alt="โปรไฟล์"
                   className="profile-avatar-small"
                 />
-                <span className="profile-name">Rahul</span>
+
+                <span className="profile-name">ผู้ใช้งาน AOFZA</span>
               </div>
+
               <hr className="menu-divider" />
+
               <button
                 className="menu-action"
                 onClick={() => {
@@ -153,7 +158,7 @@ export default function Navbar({
                 }}
               >
                 <Settings size={16} />
-                <span>Streaming & API Settings</span>
+                <span>ตั้งค่าระบบและ API</span>
               </button>
             </div>
           )}
