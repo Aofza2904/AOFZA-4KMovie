@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Billboard from './components/Billboard';
@@ -12,7 +13,7 @@ import {
   SAMPLE_PERSONAL_LIBRARY,
   fetchJellyfinLibrary
 } from './services/jellyfin';
-import { Play, Plus, Check, HardDrive, Sparkles, ExternalLink } from 'lucide-react';
+import { Play, Plus, Check, HardDrive } from 'lucide-react';
 import './App.css';
 
 export default function App() {
@@ -22,7 +23,6 @@ export default function App() {
   const [activePlayingMovie, setActivePlayingMovie] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // Local storage state
   const [myList, setMyList] = useState(() => {
     try {
       const saved = localStorage.getItem('netflix_my_list');
@@ -58,7 +58,6 @@ export default function App() {
   const [personalLibrary, setPersonalLibrary] = useState(SAMPLE_PERSONAL_LIBRARY);
   const [isLoadingCatalog, setIsLoadingCatalog] = useState(false);
 
-  // Sync to localStorage
   useEffect(() => {
     localStorage.setItem('netflix_my_list', JSON.stringify(myList));
   }, [myList]);
@@ -71,7 +70,6 @@ export default function App() {
     localStorage.setItem('netflix_jellyfin_config', JSON.stringify(jellyfinConfig));
   }, [jellyfinConfig]);
 
-  // Load real Netflix catalog from TMDB if API key exists
   useEffect(() => {
     if (!tmdbApiKey) {
       setMoviesList(CURATED_MOVIES);
@@ -83,11 +81,10 @@ export default function App() {
       try {
         const catalog = await fetchFullNetflixCatalog(tmdbApiKey);
         if (catalog && catalog.all.length > 0) {
-          // Merge TMDB Netflix titles with our curated streams
           setMoviesList([...catalog.all, ...CURATED_MOVIES]);
         }
       } catch (err) {
-        console.warn('Failed to fetch full Netflix catalog:', err);
+        console.warn('ไม่สามารถโหลดรายการหนังจาก TMDB ได้:', err);
       } finally {
         setIsLoadingCatalog(false);
       }
@@ -95,7 +92,6 @@ export default function App() {
     loadTmdbNetflix();
   }, [tmdbApiKey]);
 
-  // Load Jellyfin items if configured
   useEffect(() => {
     if (!jellyfinConfig?.apiKey || !jellyfinConfig?.serverUrl) {
       setPersonalLibrary(SAMPLE_PERSONAL_LIBRARY);
@@ -113,12 +109,10 @@ export default function App() {
     loadJellyfin();
   }, [jellyfinConfig]);
 
-  // Featured Hero billboard
   const featuredMovie = useMemo(() => {
     return moviesList.find((m) => m.id === 'stranger-realms') || moviesList[0];
   }, [moviesList]);
 
-  // My List helpers
   const handleToggleMyList = (movie) => {
     setMyList((prev) => {
       const exists = prev.some((m) => m.id === movie.id);
@@ -158,10 +152,9 @@ export default function App() {
     localStorage.clear();
     setMoviesList(CURATED_MOVIES);
     setPersonalLibrary(SAMPLE_PERSONAL_LIBRARY);
-    alert('Catalog and preferences have been reset.');
+    alert('รีเซ็ตรายการหนังและการตั้งค่าเรียบร้อยแล้ว');
   };
 
-  // Search filter
   const allSearchable = useMemo(() => {
     return [...personalLibrary, ...moviesList];
   }, [personalLibrary, moviesList]);
@@ -180,7 +173,6 @@ export default function App() {
 
   return (
     <div className="app-root">
-      {/* Navbar */}
       <Navbar
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -194,22 +186,20 @@ export default function App() {
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
-      {/* Main Content Area */}
       <main className="main-content">
-        {/* If Searching, show Search Results Grid */}
         {searchQuery.trim() ? (
           <div className="search-results-container">
             <h2 className="search-title">
-              Results for <span className="highlight-query">"{searchQuery}"</span> ({searchResults.length} titles)
+              ผลการค้นหา <span className="highlight-query">"{searchQuery}"</span> ({searchResults.length} รายการ)
             </h2>
             {searchResults.length === 0 ? (
               <div className="no-results">
-                <p>Your search for "{searchQuery}" did not have any matches.</p>
-                <span>Suggestions:</span>
+                <p>ไม่พบผลลัพธ์สำหรับ "{searchQuery}"</p>
+                <span>คำแนะนำ:</span>
                 <ul>
-                  <li>Try different keywords</li>
-                  <li>Looking for a movie, series, or personal stream?</li>
-                  <li>Check spelling or try a genre</li>
+                  <li>ลองใช้คำค้นหาอื่น</li>
+                  <li>ค้นหาชื่อหนัง ซีรีส์ หรือลองค้นหาจากหมวดหมู่</li>
+                  <li>ตรวจสอบการสะกดคำ หรือทดลองค้นหาประเภทหนัง</li>
                 </ul>
               </div>
             ) : (
@@ -235,6 +225,7 @@ export default function App() {
                               e.stopPropagation();
                               setActivePlayingMovie(movie);
                             }}
+                            title="เล่นหนัง"
                           >
                             <Play size={16} fill="currentColor" />
                           </button>
@@ -244,13 +235,14 @@ export default function App() {
                               e.stopPropagation();
                               handleToggleMyList(movie);
                             }}
+                            title={inList ? 'นำออกจากรายการของฉัน' : 'เพิ่มในรายการของฉัน'}
                           >
                             {inList ? <Check size={16} /> : <Plus size={16} />}
                           </button>
                         </div>
                         <h4 className="search-card-title">{movie.title}</h4>
                         <div className="search-card-meta">
-                          <span className="match-tag">{movie.match}% Match</span>
+                          <span className="match-tag">ตรงกับที่ค้นหา {movie.match}%</span>
                           <span className="rating-tag">{movie.rating}</span>
                         </div>
                       </div>
@@ -261,13 +253,12 @@ export default function App() {
             )}
           </div>
         ) : activeTab === 'my-list' ? (
-          /* "My List" Tab */
           <div className="my-list-container">
-            <h1 className="tab-page-title">My List</h1>
+            <h1 className="tab-page-title">รายการของฉัน</h1>
             {myList.length === 0 ? (
               <div className="empty-list-message">
-                <h3>You haven't added any titles to your list yet.</h3>
-                <p>Explore titles on the Home page and click the '+' button to add them here.</p>
+                <h3>คุณยังไม่มีหนังในรายการของฉัน</h3>
+                <p>เลือกหนังจากหน้าแรก แล้วกดปุ่ม '+' เพื่อเพิ่มหนังลงในรายการ</p>
               </div>
             ) : (
               <div className="my-list-grid">
@@ -291,6 +282,7 @@ export default function App() {
                             e.stopPropagation();
                             setActivePlayingMovie(movie);
                           }}
+                          title="เล่นหนัง"
                         >
                           <Play size={16} fill="currentColor" />
                         </button>
@@ -300,7 +292,7 @@ export default function App() {
                             e.stopPropagation();
                             handleToggleMyList(movie);
                           }}
-                          title="Remove from My List"
+                          title="นำออกจากรายการของฉัน"
                         >
                           <Check size={16} />
                         </button>
@@ -312,21 +304,20 @@ export default function App() {
             )}
           </div>
         ) : activeTab === 'jellyfin' ? (
-          /* Personal Library (Jellyfin / Self-Hosted) Tab */
           <div className="personal-library-container">
             <div className="library-header-banner">
               <div className="flex items-center gap-3 mb-2">
                 <HardDrive size={28} className="text-red-500" />
-                <h1 className="text-3xl font-bold">Personal Media Library (Self-Hosted)</h1>
+                <h1 className="text-3xl font-bold">คลังหนังส่วนตัว</h1>
               </div>
               <p className="library-desc">
-                Stream your own local video files and Jellyfin collection with direct play and HLS transcoding.
+                เล่นไฟล์วิดีโอส่วนตัวและคลังหนัง Jellyfin ผ่านระบบเล่นวิดีโอโดยตรงและ HLS
               </p>
               <button
                 className="btn btn-secondary mt-3 text-sm"
                 onClick={() => setIsSettingsOpen(true)}
               >
-                Configure Jellyfin Server
+                ตั้งค่าเซิร์ฟเวอร์ Jellyfin
               </button>
             </div>
 
@@ -343,7 +334,7 @@ export default function App() {
                     className="my-list-thumbnail"
                   />
                   <div className="my-list-card-overlay">
-                    <span className="self-hosted-pill">Personal Stream</span>
+                    <span className="self-hosted-pill">คลังหนังส่วนตัว</span>
                     <h4>{movie.title}</h4>
                     <div className="my-list-actions">
                       <button
@@ -352,7 +343,7 @@ export default function App() {
                           e.stopPropagation();
                           setActivePlayingMovie(movie);
                         }}
-                        title="Stream in Player"
+                        title="เล่นวิดีโอ"
                       >
                         <Play size={16} fill="currentColor" />
                       </button>
@@ -363,14 +354,13 @@ export default function App() {
             </div>
           </div>
         ) : activeTab === 'originals' ? (
-          /* Netflix Originals Tab */
           <div className="originals-page-container">
             <div className="originals-header">
-              <span className="netflix-n-badge text-xl px-2 py-0.5">N</span>
-              <h1 className="text-3xl font-bold">Only on Netflix</h1>
+              <span className="netflix-n-badge text-xl px-2 py-0.5">A</span>
+              <h1 className="text-3xl font-bold">หนังและซีรีส์แนะนำ</h1>
             </div>
             <p className="text-gray-400 mb-6 text-sm">
-              Explore authentic Netflix Original series and feature films. Click any title to stream or deep-link directly to Netflix.
+              พบกับหนังและซีรีส์ที่คัดสรรมาให้รับชม เลือกเรื่องที่ต้องการเพื่อดูรายละเอียด
             </p>
             <div className="my-list-grid">
               {moviesList.filter((m) => m.isOriginal).map((movie) => (
@@ -385,7 +375,7 @@ export default function App() {
                     className="my-list-thumbnail"
                   />
                   <div className="my-list-card-overlay">
-                    <span className="badge-n mb-1">N</span>
+                    <span className="badge-n mb-1">A</span>
                     <h4>{movie.title}</h4>
                     <div className="my-list-actions">
                       <button
@@ -394,6 +384,7 @@ export default function App() {
                           e.stopPropagation();
                           setActivePlayingMovie(movie);
                         }}
+                        title="เล่นหนัง"
                       >
                         <Play size={16} fill="currentColor" />
                       </button>
@@ -404,9 +395,7 @@ export default function App() {
             </div>
           </div>
         ) : (
-          /* Home, TV Shows, or Movies Tabs */
           <>
-            {/* Billboard Hero Banner */}
             <Billboard
               movie={featuredMovie}
               onPlay={(m) => setActivePlayingMovie(m)}
@@ -415,12 +404,10 @@ export default function App() {
               onToggleMyList={handleToggleMyList}
             />
 
-            {/* Category Rows */}
             <div className="rows-container">
-              {/* Optional Personal Library Row on Home */}
               {activeTab === 'home' && personalLibrary.length > 0 && (
                 <MovieRow
-                  title="Your Personal Media Server (Jellyfin)"
+                  title="คลังหนังส่วนตัว (Jellyfin)"
                   movies={personalLibrary}
                   onPlay={(m) => setActivePlayingMovie(m)}
                   onOpenModal={(m) => setSelectedModalMovie(m)}
@@ -432,7 +419,6 @@ export default function App() {
               )}
 
               {CATEGORIES.map((category) => {
-                // Apply tab-based filtering
                 if (activeTab === 'tv' && category.id === 'movies') return null;
                 if (activeTab === 'movies' && category.id === 'tvshows') return null;
 
@@ -458,37 +444,35 @@ export default function App() {
         )}
       </main>
 
-      {/* Netflix Footer */}
       <footer className="netflix-footer">
         <div className="footer-links-grid">
           <div>
-            <a href="#faq">Audio Description</a>
-            <a href="#investor">Investor Relations</a>
-            <a href="#privacy">Privacy</a>
-            <a href="#contact">Contact Us</a>
+            <a href="#faq">คำบรรยายเสียง</a>
+            <a href="#investor">ข้อมูลสำหรับนักลงทุน</a>
+            <a href="#privacy">นโยบายความเป็นส่วนตัว</a>
+            <a href="#contact">ติดต่อเรา</a>
           </div>
           <div>
-            <a href="#help">Help Centre</a>
-            <a href="#jobs">Jobs</a>
-            <a href="#legal">Legal Notices</a>
+            <a href="#help">ศูนย์ช่วยเหลือ</a>
+            <a href="#jobs">ร่วมงานกับเรา</a>
+            <a href="#legal">ประกาศทางกฎหมาย</a>
           </div>
           <div>
-            <a href="#gift">Gift Cards</a>
-            <a href="#terms">Terms of Use</a>
-            <a href="#cookies">Cookie Preferences</a>
+            <a href="#gift">บัตรของขวัญ</a>
+            <a href="#terms">ข้อกำหนดการใช้งาน</a>
+            <a href="#cookies">การตั้งค่าคุกกี้</a>
           </div>
           <div>
-            <a href="#media">Media Centre</a>
-            <a href="#corporate">Corporate Information</a>
+            <a href="#media">ข่าวสาร</a>
+            <a href="#corporate">ข้อมูลบริษัท</a>
           </div>
         </div>
-        <div className="service-code-btn">Service Code</div>
+        <div className="service-code-btn">รหัสบริการ</div>
         <p className="copyright-text">
-          © 2026 Netflix Clone Prototype • Built for Educational & Systems Architecture Analysis
+          © 2026 AOFZA 4K • เว็บไซต์รับชมหนังและซีรีส์
         </p>
       </footer>
 
-      {/* Movie Details Modal */}
       {selectedModalMovie && (
         <MovieDetailModal
           movie={selectedModalMovie}
@@ -505,7 +489,6 @@ export default function App() {
         />
       )}
 
-      {/* Fullscreen Video Player */}
       {activePlayingMovie && (
         <VideoPlayer
           movie={activePlayingMovie}
@@ -513,7 +496,6 @@ export default function App() {
         />
       )}
 
-      {/* Settings Modal */}
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
