@@ -1,5 +1,14 @@
+
 import React, { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Play, Plus, Check, ThumbsUp, ChevronDown } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Plus,
+  Check,
+  ThumbsUp,
+  ChevronDown
+} from 'lucide-react';
 
 export default function MovieRow({
   title,
@@ -20,8 +29,11 @@ export default function MovieRow({
     if (rowRef.current) {
       const { scrollLeft, clientWidth } = rowRef.current;
       const scrollAmount = clientWidth * 0.75;
+
       rowRef.current.scrollTo({
-        left: direction === 'left' ? scrollLeft - scrollAmount : scrollLeft + scrollAmount,
+        left: direction === 'left'
+          ? scrollLeft - scrollAmount
+          : scrollLeft + scrollAmount,
         behavior: 'smooth'
       });
     }
@@ -33,20 +45,19 @@ export default function MovieRow({
     <div className={`movie-row ${isTop10 ? 'top10-row' : ''}`}>
       <h2 className="row-title">
         {title}
-        <span className="explore-all">Explore All &gt;</span>
+        <span className="explore-all">ดูทั้งหมด &gt;</span>
       </h2>
 
       <div className="row-container">
-        {/* Left Slider Arrow */}
         <button
           className="slider-arrow left-arrow"
           onClick={() => handleScroll('left')}
-          aria-label="Scroll left"
+          aria-label="เลื่อนไปทางซ้าย"
+          title="เลื่อนซ้าย"
         >
           <ChevronLeft size={32} />
         </button>
 
-        {/* Movies Carousel */}
         <div className="row-items" ref={rowRef}>
           {movies.map((movie, index) => {
             const inList = myList.some((m) => m.id === movie.id);
@@ -59,65 +70,85 @@ export default function MovieRow({
                 onMouseEnter={() => setHoveredMovieId(movie.id)}
                 onMouseLeave={() => setHoveredMovieId(null)}
               >
-                {/* Large Number for Top 10 */}
                 {isTop10 && (
                   <div className="top10-rank-number">
                     {index + 1}
                   </div>
                 )}
 
-                <div className="movie-card" onClick={() => onOpenModal(movie)}>
+                <div
+                  className="movie-card"
+                  onClick={() => onOpenModal(movie)}
+                >
                   <img
-                    src={isOriginal || isTop10 ? movie.poster : (movie.backdrop || movie.poster)}
+                    src={isOriginal || isTop10
+                      ? movie.poster
+                      : (movie.backdrop || movie.poster)}
                     alt={movie.title}
                     className="card-thumbnail"
                     loading="lazy"
                   />
 
-                  {/* Netflix N Badge on originals */}
                   {movie.isOriginal && (
                     <div className="card-badge">
-                      <span className="badge-n">N</span>
+                      <span className="badge-n">A</span>
                     </div>
                   )}
 
-                  {/* Hover Card Popup Details */}
                   {hoveredMovieId === movie.id && (
-                    <div className="card-hover-overlay" onClick={(e) => e.stopPropagation()}>
+                    <div
+                      className="card-hover-overlay"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <img
                         src={movie.backdrop || movie.poster}
                         alt={movie.title}
                         className="hover-thumbnail"
                       />
+
                       <div className="hover-details">
                         <div className="hover-actions">
                           <div className="left-actions">
                             <button
                               className="action-btn play-btn"
                               onClick={() => onPlay(movie)}
-                              title="Play"
+                              title="รับชมหนัง"
+                              aria-label="รับชมหนัง"
                             >
                               <Play size={16} fill="currentColor" />
                             </button>
+
                             <button
                               className={`action-btn ${inList ? 'active' : ''}`}
                               onClick={() => onToggleMyList(movie)}
-                              title={inList ? 'Remove from My List' : 'Add to My List'}
+                              title={inList
+                                ? 'นำออกจากรายการของฉัน'
+                                : 'เพิ่มในรายการของฉัน'}
+                              aria-label="รายการของฉัน"
                             >
-                              {inList ? <Check size={16} /> : <Plus size={16} />}
+                              {inList
+                                ? <Check size={16} />
+                                : <Plus size={16} />}
                             </button>
+
                             <button
                               className={`action-btn ${isLiked ? 'active text-red' : ''}`}
                               onClick={() => onToggleLike(movie.id)}
-                              title={isLiked ? 'Liked' : 'Like'}
+                              title={isLiked ? 'ถูกใจแล้ว' : 'ถูกใจ'}
+                              aria-label="ถูกใจ"
                             >
-                              <ThumbsUp size={16} fill={isLiked ? 'currentColor' : 'none'} />
+                              <ThumbsUp
+                                size={16}
+                                fill={isLiked ? 'currentColor' : 'none'}
+                              />
                             </button>
                           </div>
+
                           <button
                             className="action-btn expand-btn"
                             onClick={() => onOpenModal(movie)}
-                            title="More Info"
+                            title="ดูรายละเอียดเพิ่มเติม"
+                            aria-label="ดูรายละเอียดเพิ่มเติม"
                           >
                             <ChevronDown size={18} />
                           </button>
@@ -126,16 +157,32 @@ export default function MovieRow({
                         <h4 className="hover-title">{movie.title}</h4>
 
                         <div className="hover-meta">
-                          <span className="match-tag">{movie.match}% Match</span>
+                          {movie.match != null && (
+                            <span className="match-tag">
+                              ตรงกับคุณ {movie.match}%
+                            </span>
+                          )}
+
                           <span className="rating-tag">{movie.rating}</span>
-                          <span className="duration-tag">{movie.duration}</span>
-                          <span className="hd-tag">{movie.quality.includes('4K') ? '4K' : 'HD'}</span>
+
+                          {movie.duration && (
+                            <span className="duration-tag">
+                              {movie.duration}
+                            </span>
+                          )}
+
+                          <span className="hd-tag">
+                            {movie.quality?.includes('4K') ? '4K' : 'HD'}
+                          </span>
                         </div>
 
                         <div className="hover-genres">
-                          {movie.genres.slice(0, 3).map((g, i) => (
+                          {(movie.genres || []).slice(0, 3).map((g, i) => (
                             <span key={g} className="genre-dot">
-                              {g}{i < Math.min(movie.genres.length, 3) - 1 ? ' • ' : ''}
+                              {g}
+                              {i < Math.min((movie.genres || []).length, 3) - 1
+                                ? ' • '
+                                : ''}
                             </span>
                           ))}
                         </div>
@@ -148,11 +195,11 @@ export default function MovieRow({
           })}
         </div>
 
-        {/* Right Slider Arrow */}
         <button
           className="slider-arrow right-arrow"
           onClick={() => handleScroll('right')}
-          aria-label="Scroll right"
+          aria-label="เลื่อนไปทางขวา"
+          title="เลื่อนขวา"
         >
           <ChevronRight size={32} />
         </button>
