@@ -1722,3 +1722,301 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ==========================================================================
+   AOFZA 4K - MOBILE RESPONSIVE
+   ========================================================================== */
+
+/* รองรับภาษาไทย */
+body {
+  font-family: Arial, Tahoma, sans-serif;
+}
+
+/* ป้องกันหน้าเว็บล้นแนวนอน */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* ปรับหน้าจอมือถือ */
+@media (max-width: 600px) {
+  .navbar {
+    height: 58px;
+    padding: 0 14px;
+  }
+
+  .navbar-left {
+    gap: 10px;
+  }
+
+  .netflix-logo {
+    font-size: 21px;
+  }
+
+  .navbar-right {
+    gap: 12px;
+  }
+
+  .search-container.open .search-input {
+    width: 130px;
+  }
+
+  .billboard {
+    height: 72vh;
+    min-height: 440px;
+    max-height: 650px;
+  }
+
+  .billboard-content {
+    top: 32%;
+    left: 5%;
+    right: 5%;
+    max-width: none;
+  }
+
+  .billboard-title {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .billboard-overview {
+    font-size: 13px;
+    -webkit-line-clamp: 3;
+  }
+
+  .billboard-actions {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 9px 15px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+
+  .billboard-right-controls {
+    bottom: 18%;
+    gap: 8px;
+  }
+
+  .age-rating-pill {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .rows-container {
+    margin-top: -70px;
+    gap: 22px;
+    padding-bottom: 35px;
+  }
+
+  .movie-row {
+    padding: 0 14px;
+  }
+
+  .row-title {
+    font-size: 17px;
+  }
+
+  .row-items {
+    gap: 8px;
+    padding: 12px 0;
+  }
+
+  .movie-card-wrapper {
+    flex: 0 0 46%;
+    min-width: 145px;
+  }
+
+  .original-card {
+    flex: 0 0 38%;
+    min-width: 125px;
+  }
+
+  .top10-card {
+    flex: 0 0 55%;
+    min-width: 175px;
+  }
+
+  .top10-rank-number {
+    font-size: 95px;
+    margin-right: -18px;
+    -webkit-text-stroke: 3px #595959;
+  }
+
+  .top10-card .movie-card {
+    width: 105px;
+  }
+
+  .slider-arrow {
+    display: none;
+  }
+
+  .modal-backdrop {
+    padding: 12px 0;
+  }
+
+  .modal-container,
+  .settings-modal-container {
+    width: 94%;
+    max-width: none;
+  }
+
+  .modal-hero {
+    height: 280px;
+  }
+
+  .modal-hero-content {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .modal-title {
+    font-size: 25px;
+  }
+
+  .modal-body {
+    padding: 18px;
+  }
+
+  .modal-grid {
+    gap: 18px;
+  }
+
+  .similar-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .episode-thumbnail-wrap {
+    width: 95px;
+    height: 60px;
+  }
+
+  .episode-item {
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .settings-header {
+    padding: 16px;
+  }
+
+  .settings-body {
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .settings-input-row {
+    flex-direction: column;
+  }
+
+  .settings-tabs-header {
+    overflow-x: auto;
+  }
+
+  .settings-tab-btn {
+    min-width: 110px;
+    padding: 12px 8px;
+    font-size: 11px;
+  }
+
+  .search-results-container,
+  .my-list-container,
+  .personal-library-container,
+  .originals-page-container {
+    padding: 80px 14px 35px;
+  }
+
+  .search-grid,
+  .my-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .search-title,
+  .tab-page-title {
+    font-size: 22px;
+  }
+
+  .netflix-footer {
+    padding: 35px 14px;
+  }
+
+  .footer-links-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .player-top-bar {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .player-movie-title {
+    font-size: 15px;
+  }
+
+  .player-bottom-controls {
+    padding: 14px 12px 22px;
+  }
+
+  .left-controls,
+  .right-controls {
+    gap: 10px;
+  }
+
+  .volume-slider {
+    width: 55px;
+  }
+
+  .time-display {
+    font-size: 11px;
+  }
+
+  .player-stats-overlay {
+    right: 12px;
+    min-width: 220px;
+  }
+}
+
+/* ปรับแท็บเล็ต */
+@media (min-width: 601px) and (max-width: 900px) {
+  .movie-card-wrapper {
+    flex: 0 0 30%;
+    min-width: 160px;
+  }
+
+  .original-card {
+    flex: 0 0 22%;
+    min-width: 140px;
+  }
+
+  .billboard-title {
+    font-size: 40px;
+  }
+
+  .modal-body {
+    padding: 22px;
+  }
+}
+
+/* ลดเอฟเฟกต์เมื่อผู้ใช้เลือกให้ลดการเคลื่อนไหว */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
