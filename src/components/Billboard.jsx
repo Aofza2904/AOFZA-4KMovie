@@ -1,14 +1,20 @@
+
 import React, { useState } from 'react';
 import { Play, Info, Volume2, VolumeX, Plus, Check } from 'lucide-react';
 
-export default function Billboard({ movie, onPlay, onOpenModal, isInMyList, onToggleMyList }) {
+export default function Billboard({
+  movie,
+  onPlay,
+  onOpenModal,
+  isInMyList,
+  onToggleMyList
+}) {
   const [isMuted, setIsMuted] = useState(true);
 
   if (!movie) return null;
 
   return (
     <div className="billboard">
-      {/* Background image & gradient overlay */}
       <div
         className="billboard-image"
         style={{ backgroundImage: `url(${movie.backdrop})` }}
@@ -18,19 +24,22 @@ export default function Billboard({ movie, onPlay, onOpenModal, isInMyList, onTo
         <div className="billboard-vignette-bottom"></div>
       </div>
 
-      {/* Hero Content */}
       <div className="billboard-content">
         {movie.isOriginal && (
           <div className="billboard-series-badge">
-            <span className="netflix-n-badge">N</span>
-            <span className="series-text">{movie.type === 'tv' ? 'S E R I E S' : 'F I L M'}</span>
+            <span className="netflix-n-badge">A</span>
+            <span className="series-text">
+              {movie.type === 'tv' ? 'ซีรีส์แนะนำ' : 'ภาพยนตร์แนะนำ'}
+            </span>
           </div>
         )}
 
         <h1 className="billboard-title">{movie.title}</h1>
 
         <div className="billboard-meta">
-          <span className="meta-match">{movie.match}% Match</span>
+          {movie.match != null && (
+            <span className="meta-match">ตรงกับคุณ {movie.match}%</span>
+          )}
           <span className="meta-year">{movie.year}</span>
           <span className="meta-badge">{movie.rating}</span>
           <span className="meta-duration">{movie.duration}</span>
@@ -42,30 +51,29 @@ export default function Billboard({ movie, onPlay, onOpenModal, isInMyList, onTo
         <div className="billboard-actions">
           <button className="btn btn-primary" onClick={() => onPlay(movie)}>
             <Play size={22} fill="currentColor" />
-            <span>Play</span>
+            <span>รับชมเลย</span>
           </button>
 
           <button className="btn btn-secondary" onClick={() => onOpenModal(movie)}>
             <Info size={22} />
-            <span>More Info</span>
+            <span>รายละเอียดเพิ่มเติม</span>
           </button>
 
           <button
             className={`btn btn-circle ${isInMyList ? 'active' : ''}`}
             onClick={() => onToggleMyList(movie)}
-            title={isInMyList ? 'Remove from My List' : 'Add to My List'}
+            title={isInMyList ? 'นำออกจากรายการของฉัน' : 'เพิ่มในรายการของฉัน'}
           >
             {isInMyList ? <Check size={20} /> : <Plus size={20} />}
           </button>
         </div>
       </div>
 
-      {/* Right side age rating and sound button */}
       <div className="billboard-right-controls">
         <button
           className="sound-toggle-btn"
           onClick={() => setIsMuted(!isMuted)}
-          title={isMuted ? 'Unmute' : 'Mute'}
+          title={isMuted ? 'เปิดเสียง' : 'ปิดเสียง'}
         >
           {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
         </button>
@@ -77,3 +85,4 @@ export default function Billboard({ movie, onPlay, onOpenModal, isInMyList, onTo
     </div>
   );
 }
+
