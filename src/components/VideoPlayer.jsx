@@ -10,7 +10,6 @@ import {
   Maximize,
   Minimize,
   ArrowLeft,
-  Settings,
   Activity,
   Layers,
   Gauge
@@ -35,16 +34,17 @@ export default function VideoPlayer({ movie, onClose }) {
   const [showQualityMenu, setShowQualityMenu] = useState(false);
   const [showStats, setShowStats] = useState(false);
 
-  // HLS stream levels (qualities)
+  // ระดับความละเอียดของวิดีโอ HLS
   const [levels, setLevels] = useState([]);
-  const [currentLevel, setCurrentLevel] = useState(-1); // -1 = Auto ABR
+  const [currentLevel, setCurrentLevel] = useState(-1);
+
   const [streamStats, setStreamStats] = useState({
     bitrate: 0,
-    resolution: 'Auto',
+    resolution: 'อัตโนมัติ',
     bufferLength: 0
   });
 
-  // Setup HLS / Video source
+  // ตั้งค่าระบบเล่นวิดีโอ
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -56,6 +56,7 @@ export default function VideoPlayer({ movie, onClose }) {
         capLevelToPlayerSize: true,
         autoStartLoad: true
       });
+
       hlsRef.current = hls;
 
       hls.loadSource(streamUrl);
@@ -68,6 +69,7 @@ export default function VideoPlayer({ movie, onClose }) {
 
       hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
         const lvl = hls.levels[data.level];
+
         if (lvl) {
           setStreamStats((prev) => ({
             ...prev,
@@ -79,7 +81,8 @@ export default function VideoPlayer({ movie, onClose }) {
 
       hls.on(Hls.Events.ERROR, (event, data) => {
         if (data.fatal) {
-          console.warn('HLS Fatal Error, falling back to MP4:', data);
+          console.warn('เกิดข้อผิดพลาดในการเล่น HLS กำลังเปลี่ยนไปใช้ MP4:', data);
+
           if (movie.fallbackMp4) {
             video.src = movie.fallbackMp4;
             video.play().catch(() => {});
@@ -87,7 +90,7 @@ export default function VideoPlayer({ movie, onClose }) {
         }
       });
     } else {
-      // Native MP4 or Safari HLS
+      // รองรับ MP4 และ HLS ผ่าน Safari
       video.src = movie.fallbackMp4 || streamUrl;
       video.play().catch(() => setIsPlaying(false));
     }
@@ -95,11 +98,12 @@ export default function VideoPlayer({ movie, onClose }) {
     return () => {
       if (hlsRef.current) {
         hlsRef.current.destroy();
+        hlsRef.current = null;
       }
     };
   }, [movie]);
 
-  // Handle keyboard shortcuts (Space to play/pause, Left/Right 10s, F for fullscreen, Esc to exit)
+  // ควบคุมเครื่องเล่นด้วยคีย์บอร์ด
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.target.tagName === 'INPUT') return;
@@ -130,10 +134,14 @@ export default function VideoPlayer({ movie, onClose }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isPlaying, isFullscreen]);
 
-  // Auto-hide controls on mouse idle
+  // ซ่อนแถบควบคุมเมื่อไม่มีการใช้งาน
   const handleMouseMove = () => {
     setShowControls(true);
-    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+
+    if (controlsTimeoutRef.current) {
+      clearTimeout(controlsTimeoutRef.current);
+    }
+
     controlsTimeoutRef.current = setTimeout(() => {
       if (isPlaying) {
         setShowControls(false);
@@ -155,40 +163,59 @@ export default function VideoPlayer({ movie, onClose }) {
     }
   };
 
+  // เลื่อนเวลาเล่น
   const skipTime = (seconds) => {
     if (videoRef.current) {
-      videoRef.current.currentTime = Math.max(0, Math.min(videoRef.current.duration, videoRef.current.currentTime + seconds));
+      videoRef.current.currentTime = Math.max(
+        0,
+        Math.min(
+          videoRef.current.duration,
+          videoRef.current.currentTime + seconds
+        )
+      );
     }
   };
 
+  // อัปเดตเวลาและสถานะบัฟเฟอร์
   const handleTimeUpdate = () => {
     if (videoRef.current) {
       setCurrentTime(videoRef.current.currentTime);
       setDuration(videoRef.current.duration || 0);
 
-      // Calculate buffered end
       if (videoRef.current.buffered.length > 0) {
-        const bufferedEnd = videoRef.current.buffered.end(videoRef.current.buffered.length - 1);
+        const bufferedEnd = videoRef.current.buffered.end(
+          videoRef.current.buffered.length - 1
+        );
+
         setBuffered(bufferedEnd);
+
         setStreamStats((prev) => ({
           ...prev,
-          bufferLength: Math.max(0, Math.round(bufferedEnd - videoRef.current.currentTime))
+          bufferLength: Math.max(
+            0,
+            Math.round(bufferedEnd - videoRef.current.currentTime)
+          )
         }));
       }
     }
   };
 
+  // เลือกตำแหน่งเวลา
   const handleSeek = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const pos = (e.clientX - rect.left) / rect.width;
+
     if (videoRef.current && duration > 0) {
       videoRef.current.currentTime = pos * duration;
     }
   };
 
+  // ปรับระดับเสียง
   const handleVolumeChange = (e) => {
     const newVol = parseFloat(e.target.value);
+
     setVolume(newVol);
+
     if (videoRef.current) {
       videoRef.current.volume = newVol;
       videoRef.current.muted = newVol === 0;
@@ -199,8 +226,10 @@ export default function VideoPlayer({ movie, onClose }) {
   const toggleMute = () => {
     if (videoRef.current) {
       const willMute = !isMuted;
+
       videoRef.current.muted = willMute;
       setIsMuted(willMute);
+
       if (!willMute && volume === 0) {
         setVolume(0.5);
         videoRef.current.volume = 0.5;
@@ -208,24 +237,32 @@ export default function VideoPlayer({ movie, onClose }) {
     }
   };
 
+  // ปรับความเร็วการเล่น
   const setSpeed = (speed) => {
     setPlaybackSpeed(speed);
+
     if (videoRef.current) {
       videoRef.current.playbackRate = speed;
     }
+
     setShowSpeedMenu(false);
   };
 
+  // เปลี่ยนความละเอียด
   const setQuality = (lvlIndex) => {
     setCurrentLevel(lvlIndex);
+
     if (hlsRef.current) {
       hlsRef.current.currentLevel = lvlIndex;
     }
+
     setShowQualityMenu(false);
   };
 
+  // เปิดและปิดโหมดเต็มหน้าจอ
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
+
     if (!document.fullscreenElement) {
       containerRef.current.requestFullscreen().catch(() => {});
       setIsFullscreen(true);
@@ -235,14 +272,18 @@ export default function VideoPlayer({ movie, onClose }) {
     }
   };
 
+  // แปลงเวลาเป็นรูปแบบ ชั่วโมง:นาที:วินาที
   const formatTime = (seconds) => {
     if (isNaN(seconds)) return '00:00';
+
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = Math.floor(seconds % 60);
+
     if (h > 0) {
       return `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
     }
+
     return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
@@ -264,96 +305,163 @@ export default function VideoPlayer({ movie, onClose }) {
         playsInline
       />
 
-      {/* Top Header Bar */}
-      <div className="player-top-bar" onClick={(e) => e.stopPropagation()}>
-        <button className="player-back-btn" onClick={onClose} title="Back to Browse">
+      {/* แถบด้านบน */}
+      <div
+        className="player-top-bar"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          className="player-back-btn"
+          onClick={onClose}
+          title="กลับไปหน้าหลัก"
+        >
           <ArrowLeft size={28} />
         </button>
+
         <div className="player-title-info">
           <h3 className="player-movie-title">{movie.title}</h3>
-          {movie.type === 'tv' && <span className="player-episode-sub">S1:E1 Chapter One</span>}
+
+          {movie.type === 'tv' && (
+            <span className="player-episode-sub">
+              ซีซัน 1 : ตอนที่ 1 บทแรก
+            </span>
+          )}
         </div>
+
         <button
           className={`player-stats-btn ${showStats ? 'active' : ''}`}
           onClick={() => setShowStats(!showStats)}
-          title="Streaming Diagnostics"
+          title="ข้อมูลการสตรีม"
         >
           <Activity size={20} />
         </button>
       </div>
 
-      {/* Live Stream Diagnostics Overlay */}
+      {/* หน้าต่างแสดงข้อมูลการสตรีม */}
       {showStats && (
-        <div className="player-stats-overlay" onClick={(e) => e.stopPropagation()}>
-          <h4>ABR Stream Diagnostics</h4>
+        <div
+          className="player-stats-overlay"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <h4>ข้อมูลการสตรีมวิดีโอ</h4>
+
           <div className="stat-row">
-            <span>Protocol:</span>
-            <strong>{movie.hlsUrl ? 'HLS (RFC 8216)' : 'Progressive MP4'}</strong>
+            <span>รูปแบบการเล่น:</span>
+            <strong>
+              {movie.hlsUrl ? 'HLS (RFC 8216)' : 'Progressive MP4'}
+            </strong>
           </div>
+
           <div className="stat-row">
-            <span>Current Quality:</span>
+            <span>ความละเอียดปัจจุบัน:</span>
             <strong>{streamStats.resolution}</strong>
           </div>
+
           <div className="stat-row">
-            <span>Estimated Bitrate:</span>
-            <strong>{streamStats.bitrate ? `${streamStats.bitrate} kbps` : 'Variable'}</strong>
+            <span>อัตราบิต:</span>
+            <strong>
+              {streamStats.bitrate
+                ? `${streamStats.bitrate} kbps`
+                : 'ปรับเปลี่ยนอัตโนมัติ'}
+            </strong>
           </div>
+
           <div className="stat-row">
-            <span>Forward Buffer:</span>
-            <strong>{streamStats.bufferLength}s</strong>
+            <span>วิดีโอที่โหลดล่วงหน้า:</span>
+            <strong>{streamStats.bufferLength} วินาที</strong>
           </div>
+
           <div className="stat-row">
-            <span>ABR Mode:</span>
-            <strong>{currentLevel === -1 ? 'Adaptive (Auto BBA)' : 'Manual Override'}</strong>
+            <span>โหมดความละเอียด:</span>
+            <strong>
+              {currentLevel === -1
+                ? 'อัตโนมัติ'
+                : 'กำหนดด้วยตนเอง'}
+            </strong>
           </div>
         </div>
       )}
 
-      {/* Center Big Play/Pause indicator on pause */}
+      {/* ปุ่มเล่นเมื่อหยุดวิดีโอ */}
       {!isPlaying && (
         <div className="center-play-badge">
           <Play size={48} fill="white" />
         </div>
       )}
 
-      {/* Bottom Transport Controls */}
-      <div className="player-bottom-controls" onClick={(e) => e.stopPropagation()}>
-        {/* Scrubber / Progress Bar */}
+      {/* แถบควบคุมด้านล่าง */}
+      <div
+        className="player-bottom-controls"
+        onClick={(e) => e.stopPropagation()}
+      >
+
+        {/* แถบความคืบหน้าของวิดีโอ */}
         <div className="progress-container" onClick={handleSeek}>
           <div
             className="progress-buffered"
-            style={{ width: `${duration ? (buffered / duration) * 100 : 0}%` }}
+            style={{
+              width: `${duration ? (buffered / duration) * 100 : 0}%`
+            }}
           />
+
           <div
             className="progress-played"
-            style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
+            style={{
+              width: `${duration ? (currentTime / duration) * 100 : 0}%`
+            }}
           >
             <div className="scrubber-thumb" />
           </div>
         </div>
 
-        {/* Action Controls Row */}
+        {/* แถวปุ่มควบคุม */}
         <div className="controls-row">
+
           <div className="left-controls">
-            <button className="ctrl-btn" onClick={togglePlay} title={isPlaying ? 'Pause' : 'Play'}>
-              {isPlaying ? <Pause size={26} fill="white" /> : <Play size={26} fill="white" />}
+
+            {/* เล่นและหยุด */}
+            <button
+              className="ctrl-btn"
+              onClick={togglePlay}
+              title={isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ'}
+            >
+              {isPlaying
+                ? <Pause size={26} fill="white" />
+                : <Play size={26} fill="white" />}
             </button>
 
-            <button className="ctrl-btn" onClick={() => skipTime(-10)} title="Rewind 10 seconds">
+            {/* ย้อนหลัง 10 วินาที */}
+            <button
+              className="ctrl-btn"
+              onClick={() => skipTime(-10)}
+              title="ย้อนกลับ 10 วินาที"
+            >
               <RotateCcw size={24} />
               <span className="skip-badge">10</span>
             </button>
 
-            <button className="ctrl-btn" onClick={() => skipTime(10)} title="Fast forward 10 seconds">
+            {/* เดินหน้า 10 วินาที */}
+            <button
+              className="ctrl-btn"
+              onClick={() => skipTime(10)}
+              title="ข้ามไปข้างหน้า 10 วินาที"
+            >
               <RotateCw size={24} />
               <span className="skip-badge">10</span>
             </button>
 
-            {/* Volume */}
+            {/* ปรับเสียง */}
             <div className="volume-control-group">
-              <button className="ctrl-btn" onClick={toggleMute} title={isMuted ? 'Unmute' : 'Mute'}>
-                {isMuted || volume === 0 ? <VolumeX size={24} /> : <Volume2 size={24} />}
+              <button
+                className="ctrl-btn"
+                onClick={toggleMute}
+                title={isMuted ? 'เปิดเสียง' : 'ปิดเสียง'}
+              >
+                {isMuted || volume === 0
+                  ? <VolumeX size={24} />
+                  : <Volume2 size={24} />}
               </button>
+
               <input
                 type="range"
                 min="0"
@@ -362,20 +470,24 @@ export default function VideoPlayer({ movie, onClose }) {
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
                 className="volume-slider"
+                aria-label="ระดับเสียง"
               />
             </div>
 
-            {/* Time remaining */}
+            {/* แสดงเวลา */}
             <div className="time-display">
               <span>{formatTime(currentTime)}</span>
               <span className="time-divider">/</span>
               <span>{formatTime(duration)}</span>
-              <span className="time-remaining">(-{formatTime(timeRemaining)})</span>
+              <span className="time-remaining">
+                (เหลือ {formatTime(timeRemaining)})
+              </span>
             </div>
           </div>
 
           <div className="right-controls">
-            {/* Speed Selector */}
+
+            {/* เลือกความเร็ว */}
             <div className="relative">
               <button
                 className="ctrl-btn text-label-btn"
@@ -383,7 +495,7 @@ export default function VideoPlayer({ movie, onClose }) {
                   setShowSpeedMenu(!showSpeedMenu);
                   setShowQualityMenu(false);
                 }}
-                title="Playback Speed"
+                title="ปรับความเร็วการเล่น"
               >
                 <Gauge size={20} />
                 <span>{playbackSpeed}x</span>
@@ -391,21 +503,24 @@ export default function VideoPlayer({ movie, onClose }) {
 
               {showSpeedMenu && (
                 <div className="player-popup-menu">
-                  <div className="popup-header">Playback Speed</div>
+                  <div className="popup-header">
+                    ความเร็วในการเล่น
+                  </div>
+
                   {[0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => (
                     <button
                       key={s}
                       className={`popup-item ${playbackSpeed === s ? 'selected' : ''}`}
                       onClick={() => setSpeed(s)}
                     >
-                      {s}x {s === 1 ? '(Normal)' : ''}
+                      {s}x {s === 1 ? '(ปกติ)' : ''}
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Quality / Resolution Selector */}
+            {/* เลือกความละเอียด */}
             {levels.length > 0 && (
               <div className="relative">
                 <button
@@ -414,21 +529,29 @@ export default function VideoPlayer({ movie, onClose }) {
                     setShowQualityMenu(!showQualityMenu);
                     setShowSpeedMenu(false);
                   }}
-                  title="Stream Quality"
+                  title="เลือกความละเอียดวิดีโอ"
                 >
                   <Layers size={20} />
-                  <span>{currentLevel === -1 ? 'Auto' : `${levels[currentLevel]?.height}p`}</span>
+                  <span>
+                    {currentLevel === -1
+                      ? 'อัตโนมัติ'
+                      : `${levels[currentLevel]?.height}p`}
+                  </span>
                 </button>
 
                 {showQualityMenu && (
                   <div className="player-popup-menu">
-                    <div className="popup-header">Stream Quality (ABR)</div>
+                    <div className="popup-header">
+                      เลือกความละเอียด
+                    </div>
+
                     <button
                       className={`popup-item ${currentLevel === -1 ? 'selected' : ''}`}
                       onClick={() => setQuality(-1)}
                     >
-                      Auto (Adaptive Bitrate)
+                      อัตโนมัติ (ปรับตามความเร็วอินเทอร์เน็ต)
                     </button>
+
                     {levels.map((lvl, idx) => (
                       <button
                         key={idx}
@@ -443,9 +566,15 @@ export default function VideoPlayer({ movie, onClose }) {
               </div>
             )}
 
-            {/* Fullscreen */}
-            <button className="ctrl-btn" onClick={toggleFullscreen} title="Fullscreen (f)">
-              {isFullscreen ? <Minimize size={24} /> : <Maximize size={24} />}
+            {/* เต็มหน้าจอ */}
+            <button
+              className="ctrl-btn"
+              onClick={toggleFullscreen}
+              title="เต็มหน้าจอ (กด F)"
+            >
+              {isFullscreen
+                ? <Minimize size={24} />
+                : <Maximize size={24} />}
             </button>
           </div>
         </div>
