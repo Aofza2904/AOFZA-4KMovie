@@ -1,8 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+// Deploy at the domain root on Vercel (not /netflix-clone/).
 export default defineConfig({
   plugins: [react()],
-  base: '/netflix-clone/',
+  base: '/',
 })
