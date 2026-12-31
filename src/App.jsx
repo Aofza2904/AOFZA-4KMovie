@@ -414,6 +414,19 @@ export default function App() {
             />
 
             <div className="rows-container">
+              {moviesList.some((movie) => movie.sourceLabel === 'รายการอ้างอิง 123-HDR') && (
+                <MovieRow
+                  title="รายการจาก 123-HDR · โปสเตอร์จาก TMDB"
+                  movies={moviesList.filter((movie) => movie.sourceLabel === 'รายการอ้างอิง 123-HDR')}
+                  onPlay={(m) => setActivePlayingMovie(m)}
+                  onOpenModal={(m) => setSelectedModalMovie(m)}
+                  myList={myList}
+                  onToggleMyList={handleToggleMyList}
+                  likedMovies={likedMovies}
+                  onToggleLike={handleToggleLike}
+                />
+              )}
+
               {activeTab === 'home' && personalLibrary.length > 0 && (
                 <MovieRow
                   title="คลังหนังส่วนตัว (Jellyfin)"
