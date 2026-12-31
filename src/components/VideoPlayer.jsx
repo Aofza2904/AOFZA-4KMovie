@@ -51,6 +51,13 @@ export default function VideoPlayer({ movie, onClose }) {
 
     const streamUrl = movie.hlsUrl || movie.fallbackMp4;
 
+    // Some catalogue entries contain metadata only and have no licensed stream URL.
+    // Avoid crashing the player when such an item is selected.
+    if (typeof streamUrl !== 'string' || !streamUrl.trim()) {
+      setIsPlaying(false);
+      return undefined;
+    }
+
     if (Hls.isSupported() && streamUrl.endsWith('.m3u8')) {
       const hls = new Hls({
         capLevelToPlayerSize: true,
