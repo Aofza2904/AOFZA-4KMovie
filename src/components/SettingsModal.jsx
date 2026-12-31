@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   Key,
@@ -35,6 +35,15 @@ export default function SettingsModal({
   const [jfStatus, setJfStatus] = useState('');
   const [testingJf, setTestingJf] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    setTmdbInput(tmdbApiKey || '');
+    setTmdbStatus('');
+    setJfUrl(jellyfinConfig?.serverUrl || 'http://localhost:8096');
+    setJfApiKey(jellyfinConfig?.apiKey || '');
+    setJfStatus('');
+  }, [isOpen, tmdbApiKey, jellyfinConfig]);
+
   if (!isOpen) return null;
 
   // บันทึก TMDB API Key
@@ -64,8 +73,7 @@ export default function SettingsModal({
         );
       }
     } catch {
-      onSaveTmdbKey(tmdbInput.trim());
-      setTmdbStatus('บันทึก API Key ลงในอุปกรณ์แล้ว แต่ยังไม่ได้ยืนยันการเชื่อมต่อ');
+      setTmdbStatus('เชื่อมต่อ TMDB ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง');
     } finally {
       setTestingTmdb(false);
     }
@@ -174,7 +182,9 @@ export default function SettingsModal({
 
               <div className="settings-input-row">
                 <input
-                  type="text"
+                  type="password"
+                  autoComplete="off"
+                  aria-label="TMDB API Key"
                   placeholder="กรอก TMDB v3 API Key (ไม่บังคับ)"
                   value={tmdbInput}
                   onChange={(e) => setTmdbInput(e.target.value)}
@@ -232,7 +242,9 @@ export default function SettingsModal({
                 />
 
                 <input
-                  type="text"
+                  type="password"
+                  autoComplete="off"
+                  aria-label="Jellyfin API Key"
                   placeholder="Jellyfin API Key (Dashboard > API Keys)"
                   value={jfApiKey}
                   onChange={(e) => setJfApiKey(e.target.value)}
