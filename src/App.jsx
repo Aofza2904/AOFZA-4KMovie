@@ -1,11 +1,11 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import Billboard from './components/Billboard';
 import MovieRow from './components/MovieRow';
-import MovieDetailModal from './components/MovieDetailModal';
-import VideoPlayer from './components/VideoPlayer';
-import SettingsModal from './components/SettingsModal';
+const MovieDetailModal = lazy(() => import('./components/MovieDetailModal'));
+const VideoPlayer = lazy(() => import('./components/VideoPlayer'));
+const SettingsModal = lazy(() => import('./components/SettingsModal'));
 import { CURATED_MOVIES, CATEGORIES } from './data/movies';
 import { fetchFullNetflixCatalog } from './services/tmdb';
 import {
@@ -474,6 +474,7 @@ export default function App() {
       </footer>
 
       {selectedModalMovie && (
+        <Suspense fallback={<div className="modal-backdrop"><div className="loading-message">กำลังโหลดรายละเอียดภาพยนตร์...</div></div>}>
         <MovieDetailModal
           movie={selectedModalMovie}
           onClose={() => setSelectedModalMovie(null)}
@@ -487,15 +488,19 @@ export default function App() {
           onToggleLike={handleToggleLike}
           similarMovies={moviesList.filter((m) => m.id !== selectedModalMovie.id)}
         />
+        </Suspense>
       )}
 
       {activePlayingMovie && (
-        <VideoPlayer
-          movie={activePlayingMovie}
-          onClose={() => setActivePlayingMovie(null)}
-        />
+        <Suspense fallback={<div className="video-player-container"><p>กำลังเตรียมเครื่องเล่นวิดีโอ...</p></div>}>
+          <VideoPlayer
+            movie={activePlayingMovie}
+            onClose={() => setActivePlayingMovie(null)}
+          />
+        </Suspense>
       )}
 
+      <Suspense fallback={null}>
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
@@ -505,6 +510,7 @@ export default function App() {
         onSaveJellyfinConfig={handleSaveJellyfinConfig}
         onResetData={handleResetData}
       />
+      </Suspense>
     </div>
   );
 }
