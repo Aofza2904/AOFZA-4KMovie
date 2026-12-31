@@ -48,9 +48,9 @@ export function formatTmdbItem(item, isOriginalOverride = false) {
     isOriginal: isOriginalOverride || (isTv && (item.vote_average > 7.5 || item.popularity > 50)),
     // Deep link to official Netflix watch page or search
     netflixDeepLink: `https://www.netflix.com/search?q=${encodeURIComponent(title)}`,
-    // Open ABR stream for in-app demo video playback
-    hlsUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-    fallbackMp4: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+    // TMDB provides catalogue metadata and artwork, not licensed playback streams.
+    hlsUrl: null,
+    fallbackMp4: null
   };
 }
 
@@ -86,4 +86,63 @@ export async function fetchFullNetflixCatalog(apiKey) {
     console.error('Error fetching Netflix catalog from TMDB:', err);
     return null;
   }
+}
+
+
+// Titles visible in the public 123-HDR homepage catalogue. Only titles are
+// imported; artwork is resolved through TMDB rather than copied from that site.
+export const REFERENCE_CATALOG_TITLES = [
+  'My Secret Boyfriends', 'Buy My Boss', 'Shinji: Double Shuffle',
+  'Love on a Leash', 'The Kingmakers', 'Liao Zhai', 'Us in Wonderland',
+  'TINGYIN', "Park Hanhoo's Manager", 'One of a Kind Romance', 'Oh My Guard',
+  'Signal 2', 'Love on the Menu', 'Sacred Jewel', 'Gift', 'On Your Ground',
+  'Good Partner 2', 'Family Matters Season 2', 'Tantara', 'Wintertime',
+  'Become A Phoenix', 'Their Convicted Crime', 'What the Heart Wants',
+  'Golden Tide', 'Gravity of Her', 'Purple Dahlia',
+  "Harry Potter and the Philosopher's Stone", 'Wonder Man',
+  'The Gilded Age Season 4', 'Grifters', 'The Riot',
+  'Percy Jackson and the Olympians 3', 'Percy Jackson and the Olympians 2',
+  'Trinity', 'The Lord of the Rings: The Rings of Power 3', 'Mobland Season 2',
+  'War', 'The Body', 'Extraordinary Attorney Minami', "It's Just Business",
+  'kiDnap GAME', 'Quiztopia', "Strange: Junji Ito's Tales of the Macabre",
+  'Merry Berry Love', 'Shadows of the Ten Ninja',
+  'Did Someone Happen to Mention Me', 'Your Sky Hare No Chi Koi',
+  'Plastic Beauty', 'S&X', 'The Rope Curse 4: Kuntilanak', 'Ebenezer',
+  'The Furious', 'Chelot', 'Wicker', 'Breeder', 'Omega',
+  'Mission Cross 2', 'What If...? Season 3', 'The Cat in the Hat',
+  'Detective Conan: The Crimson Closing Day', 'Hexed',
+  'Battle Through the Heavens: The Battle of Two Emperors',
+  'Detective Conan the Movie 29', 'Steps', 'Nobody'
+];
+
+export async function fetchReferenceCatalog(apiKey) {
+  if (!apiKey) return [];
+  const titles = REFERENCE_CATALOG_TITLES;
+  const results = [];
+  let cursor = 0;
+  const workers = Array.from({ length: 4 }, async () => {
+    while (cursor < titles.length) {
+      const title = titles[cursor++];
+      const data = await fetchFromTmdb(`/search/multi?query=${encodeURIComponent(title)}&include_adult=false`, apiKey);
+      const candidates = (data?.results || []).filter(item =>
+        (item.media_type === 'movie' || item.media_type === 'tv') && item.poster_path
+      );
+      if (candidates.length) {
+        const normalized = value => (value || '').toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
+        const exact = candidates.find(item =>
+          normalized(item.title || item.name) === normalized(title)
+        );
+        const picked = exact || candidates[0];
+        results.push({
+          ...formatTmdbItem(picked),
+          id: `123hdr-tmdb-${picked.id}`,
+          sourceLabel: 'รายการอ้างอิง 123-HDR',
+          hlsUrl: null,
+          fallbackMp4: null
+        });
+      }
+    }
+  });
+  await Promise.all(workers);
+  return results;
 }
