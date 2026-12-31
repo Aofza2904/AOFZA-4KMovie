@@ -7,7 +7,7 @@ const MovieDetailModal = lazy(() => import('./components/MovieDetailModal'));
 const VideoPlayer = lazy(() => import('./components/VideoPlayer'));
 const SettingsModal = lazy(() => import('./components/SettingsModal'));
 import { CURATED_MOVIES, CATEGORIES } from './data/movies';
-import { fetchFullNetflixCatalog } from './services/tmdb';
+import { fetchFullNetflixCatalog, fetchReferenceCatalog } from './services/tmdb';
 import {
   DEFAULT_JELLYFIN_CONFIG,
   SAMPLE_PERSONAL_LIBRARY,
@@ -79,10 +79,19 @@ export default function App() {
     async function loadTmdbNetflix() {
       setIsLoadingCatalog(true);
       try {
-        const catalog = await fetchFullNetflixCatalog(tmdbApiKey);
-        if (catalog && catalog.all.length > 0) {
-          setMoviesList([...catalog.all, ...CURATED_MOVIES]);
-        }
+        const [catalog, referenceCatalog] = await Promise.all([
+          fetchFullNetflixCatalog(tmdbApiKey),
+          fetchReferenceCatalog(tmdbApiKey)
+        ]);
+        const combined = [
+          ...(catalog?.all || []),
+          ...referenceCatalog,
+          ...CURATED_MOVIES
+        ];
+        const unique = combined.filter((movie, index, all) =>
+          all.findIndex(item => item.id === movie.id) === index
+        );
+        if (unique.length > 0) setMoviesList(unique);
       } catch (err) {
         console.warn('ไม่สามารถโหลดรายการหนังจาก TMDB ได้:', err);
       } finally {
