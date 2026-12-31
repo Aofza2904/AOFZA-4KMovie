@@ -144,7 +144,27 @@ export const REFERENCE_CATALOG_TITLES = [
   "The Phantom's Reckoning", 'Big Mistake',
   'The Cripple Mechanic Is the Shadow Sovereign',
   'The Mafia Boss and His Hacker Bride', 'Rejected Sorcerer Yet a God',
-  'F-Rank Tamer S-Rank Monster'
+  'F-Rank Tamer S-Rank Monster',
+  'The Hollow Hamlet', 'Emily in Paris Season 6',
+  'The Best Pares on the Face of the Earth', 'The Champs',
+  'Prahaar: The Untold Story of Ujjwal Nikam', 'Sense and Sensibility',
+  'Last Meal', 'The Odyssey', "How to Rob a Bank", 'Phenomena', 'Yoroi',
+  'Justice League: Crisis on Infinite Earths Part Two', 'Dragonkeeper',
+  'Piece by Piece', 'The Day the Earth Blew Up: A Looney Tunes Movie',
+  'The Rose of Versailles', "My Hero Academia: You're Next",
+  'Solo Leveling Season 2', 'Mufasa: The Lion King',
+  'Attack on Titan: The Last Attack', 'Moana 2', 'Moana',
+  'The Bad Guys 2', 'Elio', 'Me & Roboco: The Movie',
+  'Lego Disney Princess: Villains Unite', 'Ne Zha', 'Ne Zha 2',
+  'Soul Land: Sword Master', 'Pui Pui Molcar the Movie: Molmax',
+  'Lulu Is a Rhinoceros', 'Out of the Nest', 'Craig Before the Creek',
+  'Mononoke the Movie: The Phantom in the Rain', 'Spellbound',
+  'Look Back', 'Scooby-Doo! and Krypto, Too!',
+  'The Bad Guys: Haunted Heist', 'Detective Conan: The Million-Dollar Pentagram',
+  'Permafrost', 'Violent Night 2', 'The Kings Warden',
+  'Vakeel Saab', 'Curse of the Sin Eater', 'Drawn Together',
+  'Klara and the Sun', 'V', 'One Dollar Buys the World'
+];
 
 export async function fetchReferenceCatalog(apiKey) {
   if (!apiKey) return [];
